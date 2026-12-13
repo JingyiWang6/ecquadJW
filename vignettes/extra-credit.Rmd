@@ -11,17 +11,22 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4.5)
-library(ecquad)
+library(ecquadJW)
 ```
 
 ## 1. Design
 
 ```{r design}
-beta  <- c(2, -0.8, 0.2)           # REPLACE WITH YOUR non-zero coefficients
+beta  <- c(6, -0.7, 0.12)           # REPLACE WITH YOUR non-zero coefficients
 x     <- seq(-7.5, 7, by = 0.5)    # 30 x values (a grid is easier to plot)
-sigma <- 2.[nn]                         # nn are digits of month of birth 05 = May
-seed  <- 987654                    # use your birthday [mmdd]
+sigma <- 2.03                       # nn are digits of month of birth 05 = May
+seed  <- 0312                    # use your birthday [mmdd]
 chk <- check_design(beta, x, sigma, ylim = c(0, 22))
+```
+```{r}
+y_true <- beta[1] + beta[2]*x + beta[3]*x^2
+true_curve <- data.frame(x, y_true)
+knitr::kable(true_curve)
 ```
 
 ## 2. Simulate
@@ -32,15 +37,27 @@ knitr::kable(dat[, c("x", "y1")])   # the 30 (x, y) pairs to plot by hand
 ```
 
 ## 3. Data entry
-
 ```{r import}
 ## Option A: typed by hand from your paper
 ## paper <- read.csv(system.file("extdata", "typed.csv", package = "ecquad"))
 ## Option B: transcribed by an AI from your photo (record the tool and prompt)
 ## ai <- read.csv(system.file("extdata", "ai.csv", package = "ecquad"))
-paper <- data.frame(x = dat$x, y = dat$y1)   # placeholder: replace with your import
-compare_datasets(data.frame(x = dat$x, y = dat$y1), paper)
+ai <- read.csv("~/Downloads/ai.csv")
+compare_datasets(data.frame(x = dat$x, y = dat$y1), ai)
 ```
+
+```{r}
+# further investigate the differences
+comparison <- data.frame(
+  x = dat$x,
+  original = dat$y1,
+  AI = ai$y,
+  difference = round(ai$y - dat$y1, 1)
+)
+
+knitr::kable(subset(comparison, abs(difference) > 0.05))
+```
+Of the 30 AI-transcribed observations, 12 (40%) differed from the R-generated rounded values (y1) by more than 0.05. The maximum absolute difference was 1.0, and the root mean squared error (RMSE) was 0.1924. Eleven of the twelve discrepancies were only 0.1 units, which may be attributed to minor inaccuracies in manual plotting, point thickness, or AI transcription. The largest discrepancy occurred at x = −3, where the original value was 5.5 and the AI-transcribed value was 6.5. Visual inspection of the graph indicated that the plotted point was approximately 6.5, suggesting a manual plotting error. Therefore, the discrepancy was retained to preserve the observed data and assess its potential impact on the regression results.
 
 ## 4. Fit
 
