@@ -113,5 +113,10 @@ knitr::kable(rounding_comparison, digits = 2)
 When rounded to two decimal places, only the intercept estimate (5.60 vs. 5.59) and its standard error (0.54 vs. 0.53) changed, while the estimates and standard errors for both the linear and quadratic terms remained unchanged. The effect of rounding was minimal, as the rounding error has an approximate standard deviation of 0.029, which is negligible compared with the assigned error standard deviation of 2.03.
 
 ## 7. Reflection
+For both datasets, all three 95% confidence intervals included the true coefficients. I would not expect this to happen every time. In my 1,000 simulations, the coverage rates were 95.5%, 95.7%, and 94.9%, which were all close to 95%.
 
+I think manual plotting introduced the largest error. The manually revised dataset had 13 discrepancies with an RMSE of 0.1958, while the AI transcription had 12 with an RMSE of 0.1924. Both had the same largest difference of 1.0 at x = −3, where I accidentally plotted 6.5 instead of 5.5. Rounding had very little effect on the regression results, and the two fitted curves almost completely overlapped.
 
+The intercept and quadratic coefficient had the strongest correlation (−0.744). A larger quadratic coefficient makes the curve steeper on both sides, so a smaller intercept helps compensate for this change. The linear coefficient had much weaker correlations with the other two because my x-values were nearly symmetric around zero.
+
+The AI correctly identified 18 of the 30 original values. Interestingly, it also picked up my plotting mistake correctly. Without the original R data, I could have checked each point against the gridlines, but I probably would have missed the mistake I made while plotting.
