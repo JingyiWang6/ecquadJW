@@ -60,17 +60,23 @@ knitr::kable(subset(comparison, abs(difference) > 0.05))
 Of the 30 AI-transcribed observations, 12 (40%) differed from the R-generated rounded values (y1) by more than 0.05. The maximum absolute difference was 1.0, and the root mean squared error (RMSE) was 0.1924. Eleven of the twelve discrepancies were only 0.1 units, which may be attributed to minor inaccuracies in manual plotting, point thickness, or AI transcription. The largest discrepancy occurred at x = −3, where the original value was 5.5 and the AI-transcribed value was 6.5. Visual inspection of the graph indicated that the plotted point was approximately 6.5, suggesting a manual plotting error. Therefore, the discrepancy was retained to preserve the observed data and assess its potential impact on the regression results.
 
 ## 4. Fit
-
 ```{r fit}
-res <- fit_quad(transform(paper, y1 = y), "y1", beta)
+res <- fit_quad(transform(ai, y1 = y), "y1", beta)
 knitr::kable(res$table, digits = 3)
 res$sigma_hat
+# estimated and assigned errors standard deviations
+sigma_table <- data.frame(
+  Estimated_sigma = res$sigma_hat,
+  Assigned_sigma = sigma
+)
+knitr::kable(sigma_table, digits = 3, caption = "Estimated and assigned error standard deviations")
 ```
 
-## 5. Overlay
 
+
+## 5. Overlay
 ```{r overlay}
-plot_overlay(transform(paper, y1 = y), res$fit, beta)
+plot_overlay(transform(ai, y1 = y), res$fit, beta)
 curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
 ```
 
