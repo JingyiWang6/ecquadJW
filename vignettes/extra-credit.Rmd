@@ -81,10 +81,26 @@ curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
 ```
 
 ## 6. Do the standard errors mean what we say?
-
 ```{r mc, cache = TRUE}
 knitr::kable(mc_check(beta, x, sigma, nrep = 1000), digits = 3)
 ```
+Across 1,000 Monte Carlo simulations, the empirical standard deviations of the coefficient estimates were very close to the mean standard errors reported by the regression model. The coverage rates of the 95% confidence intervals were 95.5%, 95.7%, and 94.9% for β₀, β₁, and β₂, respectively, all close to the nominal 95% level. These results suggest that the reported standard errors accurately reflect the sampling variability of the coefficient estimates under the simulated conditions.
+### A refit to the exact values y (before rounding)
+```{r rounding}
+exact <- fit_quad(dat, "y", beta)
+rounded <- fit_quad(dat, "y1", beta)
+
+rounding_comparison <- data.frame(
+  term = exact$table$term,
+  exact_estimate = exact$table$estimate,
+  rounded_estimate = rounded$table$estimate,
+  exact_se = exact$table$se,
+  rounded_se = rounded$table$se
+)
+
+knitr::kable(rounding_comparison, digits = 2)
+```
+When rounded to two decimal places, only the intercept estimate (5.60 vs. 5.59) and its standard error (0.54 vs. 0.53) changed, while the estimates and standard errors for both the linear and quadratic terms remained unchanged. The effect of rounding was minimal, as the rounding error has an approximate standard deviation of 0.029, which is negligible compared with the assigned error standard deviation of 2.03.
 
 ## 7. Reflection
 
