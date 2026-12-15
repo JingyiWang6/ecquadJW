@@ -58,23 +58,35 @@ Of the 30 AI-transcribed observations, 12 (40%) differed from the R-generated ro
 
 ## 4. Fit
 ```{r fit}
-res <- fit_quad(transform(ai, y1 = y), "y1", beta)
-knitr::kable(res$table, digits = 3)
-res$sigma_hat
+# By hand (paper)
+res_paper <- fit_quad(transform(paper, y1 = y), "y1", beta)
+knitr::kable(res_paper$table, digits = 3)
+res_paper$sigma_hat
 # estimated and assigned errors standard deviations
 sigma_table <- data.frame(
-  Estimated_sigma = res$sigma_hat,
+  Estimated_sigma = res_paper$sigma_hat,
+  Assigned_sigma = sigma
+)
+knitr::kable(sigma_table, digits = 3, caption = "Estimated and assigned error standard deviations")
+# AI
+res_AI <- fit_quad(transform(ai, y1 = y), "y1", beta)
+knitr::kable(res_AI$table, digits = 3)
+res_AI$sigma_hat
+# estimated and assigned errors standard deviations
+sigma_table <- data.frame(
+  Estimated_sigma = res_AI$sigma_hat,
   Assigned_sigma = sigma
 )
 knitr::kable(sigma_table, digits = 3, caption = "Estimated and assigned error standard deviations")
 ```
-
-
-
 ## 5. Overlay
 ```{r overlay}
-plot_overlay(transform(ai, y1 = y), res$fit, beta)
-curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
+# paper
+plot_overlay(transform(paper, y1 = y), res_paper$fit, beta)
+curve_table(res_paper$fit, seq(-7, 7, by = 1))   # draw these points on your paper
+# ai
+plot_overlay(transform(ai, y1 = y), res_AI$fit, beta)
+curve_table(res_AI$fit, seq(-7, 7, by = 1))   # draw these points on your paper
 ```
 
 ## 6. Do the standard errors mean what we say?
