@@ -42,21 +42,18 @@ knitr::kable(dat[, c("x", "y1")])   # the 30 (x, y) pairs to plot by hand
 ## paper <- read.csv(system.file("extdata", "typed.csv", package = "ecquad"))
 ## Option B: transcribed by an AI from your photo (record the tool and prompt)
 ## ai <- read.csv(system.file("extdata", "ai.csv", package = "ecquad"))
-ai <- read.csv("~/Downloads/ai.csv")
+# Option A
+paper <- read.csv(system.file("extdata", "typed.csv", package = "ecquadJW"))
+# Option B (Bonus)
+ai <- read.csv(system.file("extdata", "ai.csv", package = "ecquadJW"))
+
+# Compare
+compare_datasets(data.frame(x = dat$x, y = dat$y1), paper)
 compare_datasets(data.frame(x = dat$x, y = dat$y1), ai)
 ```
-
-```{r}
-# further investigate the differences
-comparison <- data.frame(
-  x = dat$x,
-  original = dat$y1,
-  AI = ai$y,
-  difference = round(ai$y - dat$y1, 1)
-)
-
-knitr::kable(subset(comparison, abs(difference) > 0.05))
-```
+### Typed
+Of the 30 observations, 13 (43.3%) differed from the R-generated rounded values (y1) by more than 0.05. The maximum absolute difference was 1.0, and the root mean squared error (RMSE) was 0.1958. Most discrepancies were small, likely due to difficulty reading the exact coordinates from the graph. The largest discrepancy occurred at x = −3, where the original value was 5.5 but the plotted value was approximately 6.5. Both datasets showed the same discrepancy at this point, suggesting that the error occurred during manual plotting. Overall, the manually revised data had a slightly higher RMSE than the AI-transcribed data (0.1958 vs. 0.1924).
+### AI
 Of the 30 AI-transcribed observations, 12 (40%) differed from the R-generated rounded values (y1) by more than 0.05. The maximum absolute difference was 1.0, and the root mean squared error (RMSE) was 0.1924. Eleven of the twelve discrepancies were only 0.1 units, which may be attributed to minor inaccuracies in manual plotting, point thickness, or AI transcription. The largest discrepancy occurred at x = −3, where the original value was 5.5 and the AI-transcribed value was 6.5. Visual inspection of the graph indicated that the plotted point was approximately 6.5, suggesting a manual plotting error. Therefore, the discrepancy was retained to preserve the observed data and assess its potential impact on the regression results.
 
 ## 4. Fit
@@ -85,6 +82,7 @@ curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
 knitr::kable(mc_check(beta, x, sigma, nrep = 1000), digits = 3)
 ```
 Across 1,000 Monte Carlo simulations, the empirical standard deviations of the coefficient estimates were very close to the mean standard errors reported by the regression model. The coverage rates of the 95% confidence intervals were 95.5%, 95.7%, and 94.9% for β₀, β₁, and β₂, respectively, all close to the nominal 95% level. These results suggest that the reported standard errors accurately reflect the sampling variability of the coefficient estimates under the simulated conditions.
+
 ### A refit to the exact values y (before rounding)
 ```{r rounding}
 exact <- fit_quad(dat, "y", beta)
@@ -104,4 +102,4 @@ When rounded to two decimal places, only the intercept estimate (5.60 vs. 5.59) 
 
 ## 7. Reflection
 
-Write 150-300 words (see the assignment).
+
